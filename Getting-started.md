@@ -42,8 +42,6 @@ Special syntax is used to manipulate prompts. The basic features are Emphasis an
 **Escaping** characters may be needed. The `()[]` characters are interpreted as prompt syntax and ultimately get removed. To use them in a prompt directly you must preface them with a `\`. For example `hello_(world)` becomes `hello_\(world\)`.
 
 ### Example
-Showcases how qDiffusion operated generally + some inpainting and controlnets. 
+Quick showcase of how qDiffusion operates with basic prompting, LoRA's, Embeddings, Inpainting and Controlnets. 
 
-https://arenasys.github.io/example.mp4
-
-Blah.
+https://github.com/arenasys/qDiffusion/assets/79061310/f6090244-8106-4021-9a0f-83f55e6df2ac
