@@ -45,3 +45,5 @@ Special syntax is used to manipulate prompts. The basic features are Emphasis an
 Showcases how qDiffusion operated generally + some inpainting and controlnets. 
 
 https://arenasys.github.io/example.mp4
+
+Blah.
