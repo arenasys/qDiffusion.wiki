@@ -40,3 +40,8 @@ Special syntax is used to manipulate prompts. The basic features are Emphasis an
 | `[hello\|world]` | Every step alternate between `hello` and `world`. |
 
 **Escaping** characters may be needed. The `()[]` characters are interpreted as prompt syntax and ultimately get removed. To use them in a prompt directly you must preface them with a `\`. For example `hello_(world)` becomes `hello_\(world\)`.
+
+### Example
+Showcases how qDiffusion operated generally + some inpainting and controlnets. 
+
+https://arenasys.github.io/example.mp4
