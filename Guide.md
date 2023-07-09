@@ -61,7 +61,7 @@ The mask is processed with the `Mask Blur` and `Mask Expand` parameters before b
 
 `Mask Fill` controls how the masked area is prepared before denoising. `Original` keeps the image as it is, `Noise` completely replaces the masked area with noise. `Noise` mode requires a `Strength` of 1.0 to work optimally.
 
-### Example
+## Example
 Quick showcase of how qDiffusion operates with basic prompting, LoRA's, Embeddings, Inpainting and Controlnets. 
 
 https://github.com/arenasys/qDiffusion/assets/79061310/f6090244-8106-4021-9a0f-83f55e6df2ac
