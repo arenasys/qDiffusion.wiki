@@ -1,3 +1,48 @@
+## Prompting
+See the [Prompting](https://github.com/arenasys/qDiffusion/wiki/Getting-started#prompts) section in the *Getting started* for the basic features. This section will focus on technical details.
+
+### Parsing
+The prompt needs to be parsed to build a schedule, figure out weights and which networks are active.
+First step is to build a parse tree of the prompt, this is done with [lark](https://github.com/lark-parser/lark), all the code and grammar is [here](https://github.com/arenasys/sd-inference-server/blob/master/prompts.py). Then for every step we walk the parse tree, choosing the appropriate path for the step, keeping track of weights and networks. Steps where nothing changes are removed. For example:
+```
+the [cat:dog:5] sat on the [mat:log:5]
+[(5, [['the cat sat on the mat', 1.0]]), (10, [['the dog sat on the log', 1.0]])]
+
+the (cat) sat on the [log]
+[(10, [['the ', 1.0], ['cat', 1.1], [' sat on the ', 1.0], ['log', 0.9]])]
+
+the cat sat on [the mat:mars <lora:fernando-correa>:5]
+[(5, [['the cat sat on the mat', 1.0]]), (10, [['the cat sat on mars ', 1.0], ('lora:fernando-correa', 1.0, 1.0, False)])]
+```
+
+### Tokenizing
+Next the prompts need to be tokenized. CLIP doesnt process raw text, it only understands the numeric tokens that are part of its vocabulary. Each token corresponds to some text. Lots of words have their own token, but there are also tokens to represent parts of words, punctuation, emojis, etc. For example `hello world` is interpreted as `hello world</w>` and becomes `3306 1002`. Where as `arenasys` is interpreted as `aren as ys</w>` and becomes `4033 587 961`. The `</w>` means any word delimiter, which generally matches any number of space/whitespace characters. So `hello    world` is still encoded to `3306 1002`. The full vocabulary can be seen [here](https://github.com/arenasys/sd-inference-server/blob/master/tokenizer/vocab.json).
+
+```
+the (cat) sat on the [log]
+[['the ', 1.0], ['cat', 1.1], [' sat on the ', 1.0], ['log', 0.9]]
+[[(518, 1.0), (2368, 1.1), (3279, 1.0), (525, 1.0), (518, 1.0), (7383, 0.9)]]
+```
+
+### Encoding
+CLIP encodes 77 tokens at a time. Two of the tokens are start and end tokens, and any remaining spots are filled with the padding token. Leaving 75 available tokens to fill which is called a chunk. Tokens inside a chunk affect each other, meaning descriptions tend to blend together. The `BREAK` keyword can be used to end the current chunk early and start a new one. Also the `START` and `END` keywords can be used to insert start and end tokens anywhere. 
+
+Since commas are often used to delimit prompts it will try split the prompt into chunks on commas instead of breaking apart words or sentences.
+
+CLIP consists of two main parts, the Embeddings and the Encoder. The Embeddings are a mapping from every token to a distinct vector, and the Encoder is model containing a number of layers which process these vector embeddings. CLIP first maps every token into a vector via its Embeddings, then those are sent through the Encoder and the resulting data is used to guide the UNET. 
+
+There are also the Embeddings you can download and use, these bypass CLIP's built-in Embeddings as they contain their own vectors to use instead. 
+
+`CLIP Skip` is also implemented here, it specifies how many of the Encoder's final layers to skip. Its been observed that the final layers of the Encoder tends to simplify down the data meaning it performs worse for guidance. Most modern models are trained with the final layer skipped, so a `CLIP Skip` of 1.
+
+For SDv1 the vectors have a dimension of 768, for SDv2 its 1024. So the tensor shape as its encoded looks like:
+```
+"hello world" -> Tokenizing -> [77] -> Embedding -> [77, 768] -> Encoding -> [77,768]
+```
+Since each input token still corresponds to an output vector we can apply weighting to them by just multiplying the vector by the tokens weight. The chunk is then normalized back after, meaning ultimately the weightings are relative.
+
+After every chunk has been encoded they are all concatenated together to form the final conditioning used by the UNET. Because of scheduling the UNET could be using completely different conditioning every step.
+
 ## Inpainting
 Used to selectively denoise part of an image, access by adding a `Mask` and linking it to an image you want to edit. With no mask specified the entire image will be affected.
 
