@@ -2,7 +2,7 @@
 See the [Prompting](https://github.com/arenasys/qDiffusion/wiki/Getting-started#prompts) section in the *Getting started* for the basic features. This section will focus on technical details.
 
 ### Parsing
-The prompt needs to be parsed to build a schedule, figure out weights and which networks are active.
+The prompt needs to be parsed to build a schedule and figure out weights, networks, etc.
 First step is to build a parse tree of the prompt, this is done with [lark](https://github.com/lark-parser/lark), all the code and grammar is [here](https://github.com/arenasys/sd-inference-server/blob/master/prompts.py). Then for every step we walk the parse tree, choosing the appropriate path for the step, keeping track of weights and networks. Steps where nothing changes are removed. For example:
 ```
 the [cat:dog:5] sat on the [mat:log:5]
