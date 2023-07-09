@@ -61,6 +61,29 @@ The mask is processed with the `Mask Blur` and `Mask Expand` parameters before b
 
 `Mask Fill` controls how the masked area is prepared before denoising. `Original` keeps the image as it is, `Noise` completely replaces the masked area with noise. `Noise` mode requires a `Strength` of 1.0 to work optimally.
 
+## Models
+The primary model format is `safetensors`. Pickled models are also supported but not recommended: `ckpt`, `pt`, `pth`, `bin`, etc. Diffusers folders are also supported. The model structure is flexible, supporting both the A1111 folder layout and qDiffusions own layout:
+- Checkpoint: `SD`, `Stable-diffusion`, `VAE`
+- Upscaler/Super resolution: `SR`, `ESRGAN`, `RealESRGAN`
+- Embedding/Textual Inversion: `TI`, `embeddings`, `../embeddings`
+- LoRA: `LoRA`
+- Hypernet: `HN`, `hypernetworks`
+- ControlNet: `CN`, `ControlNet`
+
+VAE's need `.vae.` in their filename to be recognized as external: `PerfectColors.vae.safetensors`. Embeddings in a subfolder with "negative" in the folder name will be considered negative embeddings. Subfolders/models starting with `_` will be ignored.
+
+### Downloading
+Remote instances can download models from URL's or receive models uploaded by the client (`Settings->Remote`). Some sources have special support:
+- Civit.ai: Right click the models download button and copy the link.
+	- Ex. `https://civitai.com/api/download/models/90854`
+- HuggingFace: Can also provide an access token in `config.json` (`"hf_token": "TOKEN"`).
+	- Ex. `https://huggingface.co/arenasys/demo/blob/main/AnythingV3.safetensors`
+- Google Drive: They may block you, good luck.
+	- Ex. `https://drive.google.com/file/d/1_sK-uEEZnS5mZThQbVg-2B-dV7qmAVyJ/view?usp=sharing`
+- Mega.nz: URL must include the key.
+	- Ex. `https://mega.nz/file/W1QxVZpL#E-B6XmqIWii3-mnzRtWlS2mQSrgm17sX20unA14fAu8`
+- Other: All other URLs get downloaded with `curl -OJL URL`, so simple file hosts will work.
+
 ## Example
 Quick showcase of how qDiffusion operates with basic prompting, LoRA's, Embeddings, Inpainting and Controlnets. 
 
