@@ -49,7 +49,9 @@ Once denoised, the masked area of the output is extracted and overlayed back on 
 ![show2](https://github.com/arenasys/qDiffusion/assets/79061310/cd614831-c720-4a00-9af9-dad0c1ab324a)
 
 Normal inpainting is done by simply freezing areas outside the mask so they dont change during denoising. This is done each step after the prediction is made, note the mask is inverted.
-`prediction = (original * mask) + (prediction * (1 - mask))`
+```
+prediction = (original * mask) + (prediction * (1 - mask))
+```
 
 *Inpainting models* have 9 input channels for their UNET compared to the normal 4 since they also take the masked image latent and the mask as input. The masking happens before VAE encoding but after the image has been scaled to between -1.0 to 1.0, so the masked area appears gray. The mask is also rounded to be binary.
 
