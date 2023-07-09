@@ -1,47 +1,45 @@
-## Prompting
-See the [Prompting](https://github.com/arenasys/qDiffusion/wiki/Getting-started#prompts) section in the *Getting started* for the basic features. This section will focus on technical details.
+### Background
+Stable diffusion is an image generation model created by Stability AI. It took 4000 GPUs and >100,000 USD to train, models that are trained at great expense from scratch are called *Foundation models*. It was released to the public as a *Checkpoint*, which is a 2-4GB file containing all the models weights. The Stable diffusion Checkpoint was further trained by individuals on different data, this training is much smaller in scale, taking a few days to weeks on a couple consumer level GPUs and is called *Fine-tuning*. Checkpoints can also be merged with each other in different proportions to create new Checkpoints, most Checkpoints you find will be *Merges*. Stability AI has released many versions of Stable diffusion which have slightly different architectures, and are incompatible with each other (V1, V2, XL, etc). The most common type of Checkpoint architecture is the original V1.
 
-### Parsing
-The prompt needs to be parsed to build a schedule and figure out weights, networks, etc.
-First step is to build a parse tree of the prompt, this is done with [lark](https://github.com/lark-parser/lark), all the code and grammar is [here](https://github.com/arenasys/sd-inference-server/blob/master/prompts.py). Then for every step we walk the parse tree, choosing the appropriate path for the step, keeping track of weights and networks. Steps where nothing changes are removed. For example:
-```
-the [cat:dog:5] sat on the [mat:log:5]
-[(5, [['the cat sat on the mat', 1.0]]), (10, [['the dog sat on the log', 1.0]])]
+### Models
+**Checkpoints** are actually composed of 3 different smaller models: UNET, VAE, CLIP. The UNET is the main model and actually generates the image. The VAE encodes images into a form the UNET can use, and decodes what the UNET produces back into images. The CLIP understands your prompts and produces a condensed form that guides the UNET.
 
-the (cat) sat on the [log]
-[(10, [['the ', 1.0], ['cat', 1.1], [' sat on the ', 1.0], ['log', 0.9]])]
+**Networks** are another type of model used during generation, they are smaller models designed to attach to a Checkpoint and alter its outputs. *LoRAs* are the modern approach, though *Hypernetworks* were used before. They are usually less than 200MB and multiple can be attached at once. Networks are used by adding them to the prompt with a special syntax: `<lora:some_thing>`, it will be highlighted purple if its working.
 
-the cat sat on [the mat:mars <lora:fernando-correa>:5]
-[(5, [['the cat sat on the mat', 1.0]]), (10, [['the cat sat on mars ', 1.0], ('lora:fernando-correa', 1.0, 1.0, False)])]
-```
+**Embeddings** are another smaller model, which can be thought of as a condensed prompt trained for a specific purpose. These are usually tiny, a few KB in size. Embeddings are used by adding their name to the prompt, it will be highlighted orange if its working.
 
-### Tokenizing
-Next the prompts need to be tokenized. CLIP doesnt process raw text, it only understands the numeric tokens that are part of its vocabulary. Each token corresponds to some text. Lots of words have their own token, but there are also tokens to represent parts of words, punctuation, emojis, etc. For example `hello world` is interpreted as `hello world</w>` and becomes `3306 1002`. Where as `arenasys` is interpreted as `aren as ys</w>` and becomes `4033 587 961`. The `</w>` means any word delimiter, which generally matches any number of space/whitespace characters. So `hello    world` is still encoded to `3306 1002`. The full vocabulary can be seen [here](https://github.com/arenasys/sd-inference-server/blob/master/tokenizer/vocab.json).
+Networks and Embeddings are not compatible across different Checkpoint architectures.
 
-```
-the (cat) sat on the [log]
-[['the ', 1.0], ['cat', 1.1], [' sat on the ', 1.0], ['log', 0.9]]
-[[(518, 1.0), (2368, 1.1), (3279, 1.0), (525, 1.0), (518, 1.0), (7383, 0.9)]]
-```
+### Denoising
+Generating an image is done gradually over many steps. The image begins as random noise and each step some of the noise is removed until no noise remains, this process is called *Denoising*. An existing image can be altered by adding some noise, then Denoising it.
 
-### Encoding
-CLIP encodes 77 tokens at a time. Two of the tokens are start and end tokens, and any remaining spots are filled with the padding token. Leaving 75 available tokens to fill which is called a chunk. Tokens inside a chunk affect each other, meaning descriptions tend to blend together. The `BREAK` keyword can be used to end the current chunk early and start a new one. Also the `START` and `END` keywords can be used to insert start and end tokens anywhere. 
+**Width/Height** affects how fast generation is, larger resolutions take much longer and use more VRAM. Models are also trained on certain resolutions (512 for V1, 768 for V2) and generating outside those resolutions can result in nonsense. To address this issue generating can be split into two stages, first a normal resolution image is generated then its upscaled and used as the base for a higher resolution image (often called Highres Fix).
 
-Since commas are often used to delimit prompts it will try split the prompt into chunks on commas instead of breaking apart words or sentences.
+**Steps** affects the quality of the image and how long it takes to generate. There are diminishing returns after so many steps. 20-50 is the standard range.
 
-CLIP consists of two main parts, the Embeddings and the Encoder. The Embeddings are a mapping from every token to a distinct vector, and the Encoder is model containing a number of layers which process these vector embeddings. CLIP first maps every token into a vector via its Embeddings, then those are sent through the Encoder and the resulting data is used to guide the UNET. 
+**Scale** affects how drastic each step is, too little and the image will be bland, too high and the image will be fried. 5-20 is the standard range.
 
-There are also the Embeddings you can download and use, these bypass CLIP's built-in Embeddings as they contain their own vectors to use instead. 
+### Prompts
+Special syntax is used to manipulate prompts. The basic features are Emphasis and Scheduling.
 
-`CLIP Skip` is also implemented here, it specifies how many of the Encoder's final layers to skip. Its been observed that the final layers of the Encoder tends to simplify down the data meaning it performs worse for guidance. Most modern models are trained with the final layer skipped, so a `CLIP Skip` of 1.
+**Emphasis** changes the influence text has on the output. It does this with a numeric weighting. Syntax: Emphasis `(PROMPT)`, De-emphasis `[PROMPT]`, Custom `(PROMPT:WEIGHT)`.
+| Prompt | Weighting |
+| ------ | --------- |
+| `(hello world)` | 110% |
+| `[hello world]` | 90% |
+| `(hello world:2.0)` | 200% |
+| `([hello world])` | 100% |
+| `(hello (world))` | `hello`, 110%. `world`, 120% |
 
-For SDv1 the vectors have a dimension of 768, for SDv2 its 1024. So the tensor shape as its encoded looks like:
-```
-"hello world" -> Tokenizing -> [77] -> Embedding -> [77, 768] -> Encoding -> [77,768]
-```
-Since each input token still corresponds to an output vector we can apply weighting to them by just multiplying the vector by the tokens weight. The chunk is then normalized back after, meaning ultimately the weightings are relative.
+**Scheduling** changes the text during generation. Syntax: Scheduling `[A:B:SPECIFIER]`, Alternating `[A|B]`.
+| Prompt | Affect |
+| ------ | --------- |
+| `[hello:world:10]` | At step 10 change from `hello` to `world`. |
+| `[:hello world:10]` | At step 10 add `hello world`. |
+| `[hello world::10]` | At step 10 remove `hello world`. |
+| `[hello\|world]` | Every step alternate between `hello` and `world`. |
 
-After every chunk has been encoded they are all concatenated together to form the final conditioning used by the UNET. Because of scheduling the UNET could be using completely different conditioning every step.
+**Escaping** characters may be needed. The `()[]` characters are interpreted as prompt syntax and ultimately get removed. To use them in a prompt directly you must preface them with a `\`. For example `hello_(world)` becomes `hello_\(world\)`.
 
 ## Inpainting
 Used to selectively denoise part of an image, access by adding a `Mask` and linking it to an image you want to edit. With no mask specified the entire image will be affected.
@@ -63,33 +61,7 @@ The mask is processed with the `Mask Blur` and `Mask Expand` parameters before b
 
 `Mask Fill` controls how the masked area is prepared before denoising. `Original` keeps the image as it is, `Noise` completely replaces the masked area with noise. `Noise` mode requires a `Strength` of 1.0 to work optimally.
 
-### Technical
-Masking requires the whole input set to be cropped to the extent then upscaled to the target resolution. Enable `Artifacts` to see the inputs after processing.
+### Example
+Quick showcase of how qDiffusion operates with basic prompting, LoRA's, Embeddings, Inpainting and Controlnets. 
 
-Once denoised, the masked area of the output is extracted and overlayed back on the original input image.
-
-![show2](https://github.com/arenasys/qDiffusion/assets/79061310/cd614831-c720-4a00-9af9-dad0c1ab324a)
-
-Normal inpainting is done by simply freezing areas outside the mask so they dont change during denoising. This is done each step after the prediction is made, note the mask is inverted.
-`prediction = (original * mask) + (prediction * (1 - mask))`
-
-*Inpainting models* have 9 input channels for their UNET compared to the normal 4 since they also take the masked image latent and the mask as input. The masking happens before VAE encoding but after the image has been scaled to between -1.0 to 1.0, so the masked area appears gray. The mask is also rounded to be binary.
-
-![show](https://github.com/arenasys/qDiffusion/assets/79061310/12f52a33-f630-4729-8924-206ede0dfc1b)
-
-```
-mask = round(mask)
-masked = vae(image * (1.0 - mask))
-THEN
-input = cat([latent, mask, masked])
-```
-
-*Inpainting ControlNets* work differently, they take a 3 channel input (so not encoded) of the masked image with the masked areas set to -1 and the image areas being from 0 to 1, also using a binary mask. So if you imagine the black masked areas actually being -1, the control net input looks like:
-
-![control](https://github.com/arenasys/qDiffusion/assets/79061310/2a74143c-c37d-4cc4-97e2-ffe3ecbb87dd)
-
-ControlNets have a single input for the entire batch, so a Batch size of 1 should be used if you want to Inpaint with Controlnets.
-
-*Inpainting models* and *Inpainting ControlNets* also employ the regular inpainting method to ensure they blend properly without seams and without subtly changing areas outside the mask (Due to VAE encoding/decoding, low strength, etc)
-
-
+https://github.com/arenasys/qDiffusion/assets/79061310/f6090244-8106-4021-9a0f-83f55e6df2ac
