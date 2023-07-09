@@ -71,3 +71,30 @@ input = cat([latent, mask, masked])
 ControlNets have a single input for the entire batch, so a Batch size of 1 should be used if you want to Inpaint with Controlnets.
 
 *Inpainting models* and *Inpainting ControlNets* also employ the regular inpainting method to ensure they blend properly without seams and without subtly changing areas outside the mask (Due to VAE encoding/decoding, low strength, etc)
+
+## Operation
+### Startup
+qDiffusion is capable of installing from scratch, even without python installed. This is an automatic process:
+1. `qDiffusion.exe`. Ensures python is available, downloading if needed. Then runs `launch.py`
+2. `launch.py`. Ensures a venv is active and PyQT5 is installed. Then imports `main.py`
+	- Qt cannot be loaded from paths containing unicode characters (`ユニコード`, etc)
+	- The venv is installed at the base of the drive if this is detected (`C:\qDiffusion`)
+3. `main.py`. Bootstraps the GUI:
+	1. Starts the GUI in a minimal state. The splash screen is shown while QML sources are compiled.
+	2. Ensures the requirements are met for the chosen mode (`Nvidia`, `AMD`, or `Remote`).
+		- Install screen prompts the user to install missing requirements (`requirements_*.txt`)
+		- Skipped if no venv is active. Forced to show if `config.json` contains `'show': true`
+		- Versions are not enforced, so different versions of torch/diffusers/xformers can be used.
+	3. Starts the full GUI `Main.qml`, `gui.py`. Tabs are initialized, loaded and connected to the GUI.
+
+Run `python source\main.py` directly to prevent qDiffusion from messing with venv's or the environment.
+
+### Updating
+Updating with the GUI is equivilent to `git fetch; git reset -hard HEAD`, so **ALL CHANGES MADE TO THE CODE WILL BE LOST**. Manually updating can be done by `git pull; cd source/sd-inference-server; git pull`.
+
+### Backend
+The backend is started once the GUI is ready, and can be reloaded via `File->Reload`.
+
+In local inference mode (`Nvidia or AMD`) the inference repo is cloned into `source\sd-inference-server`, then a child process called `LocalInference` is created to run the server (`local.py`). Communication happens directly between the GUI and inference processes, so the server is not exposed on any network interface. A separate process is required since python will freeze for multiple seconds when importing large libraries (`torch`, `diffusers`, etc).
+
+In remote mode (`remote.py`) the inference repo is not cloned and there is no child process, instead a thread will run a websocket client and relay requests/responses to the remote websocket server (`server.py`), all messages are BSON encoded and encrypted for authentication (before TLS). Any websocket aware HTTP proxy can route these connections. The server is mostly stateless, each request is fully independent, and all responses are relayed back to the client without writing to the disk (except for some error logging). The exception is the models, which are managed between requests to reduce overhead and VRAM usage.
