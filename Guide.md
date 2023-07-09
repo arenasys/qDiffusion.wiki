@@ -1,4 +1,4 @@
-### Background
+## Background
 Stable diffusion is an image generation model created by Stability AI. It took 4000 GPUs and >100,000 USD to train, models that are trained at great expense from scratch are called *Foundation models*. It was released to the public as a *Checkpoint*, which is a 2-4GB file containing all the models weights. The Stable diffusion Checkpoint was further trained by individuals on different data, this training is much smaller in scale, taking a few days to weeks on a couple consumer level GPUs and is called *Fine-tuning*. Checkpoints can also be merged with each other in different proportions to create new Checkpoints, most Checkpoints you find will be *Merges*. Stability AI has released many versions of Stable diffusion which have slightly different architectures, and are incompatible with each other (V1, V2, XL, etc). The most common type of Checkpoint architecture is the original V1.
 
 ### Models
@@ -19,7 +19,7 @@ Generating an image is done gradually over many steps. The image begins as rando
 
 **Scale** affects how drastic each step is, too little and the image will be bland, too high and the image will be fried. 5-20 is the standard range.
 
-### Prompts
+## Prompting
 Special syntax is used to manipulate prompts. The basic features are Emphasis and Scheduling.
 
 **Emphasis** changes the influence text has on the output. It does this with a numeric weighting. Syntax: Emphasis `(PROMPT)`, De-emphasis `[PROMPT]`, Custom `(PROMPT:WEIGHT)`.
