@@ -34,7 +34,7 @@ Normal inpainting is done by simply freezing areas outside the mask so they dont
 
 ```
 mask = round(mask)
-masked = vae(image * (1.0 - masks))
+masked = vae(image * (1.0 - mask))
 THEN
 input = cat([latent, mask, masked])
 ```
