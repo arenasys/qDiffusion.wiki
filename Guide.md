@@ -39,7 +39,49 @@ Special syntax is used to manipulate prompts. The basic features are Emphasis an
 | `[hello world::10]` | At step 10 remove `hello world`. |
 | `[hello\|world]` | Every step alternate between `hello` and `world`. |
 
+**Strength scheduling** is a more compact way to change strengths. Syntax: `(PROMPT:SCHEDULE)`.
+
+For example `(hello:[0.5:0.7:10])` is equivalent to `[(hello:0.5):(hello:0.7):10]`
+
+| Schedule | Affect |
+| ------ | --------- |
+| `[0.5:0.7:10]` | At step 10 change from 50% strength to 70%. |
+| `[0.0:0.7:10]` | At step 10 add the prompt at 70% strength. |
+| `[[0.0:0.25:5]:0.7:10]` | At step 5 change from 0% to 25% strength, then 70% strength at step 10. |
+| `[0.5:0.7:0.5]` | Halfway through generating change from 50% strength to 70%. |
+| `[0.5:0.7:HR]` | For Highres pass change from 50% strength to 70%. |
+
 **Escaping** characters may be needed. The `()[]` characters are interpreted as prompt syntax and ultimately get removed. To use them in a prompt directly you must preface them with a `\`. For example `hello_(world)` becomes `hello_\(world\)`.
+
+## Networks
+LoRAs, LoCons and Hypernetworks are activated by including them in the prompt. No distinction is made between LoCons and LoRAs in the program, since LoCons are just LoRAs with additional convolutional layers.
+
+![Screenshot from 2023-08-12 14-10-03](https://github.com/arenasys/qDiffusion/assets/79061310/deeead2b-8eab-4372-9a61-bdb69c003566)
+
+| Prompt | Affect |
+| ------ | --------- |
+| `<lora:borzoi>` | Enable the LoRA/LoCon with the name `borzoi`. |
+| `<hypernet:borzoi>` | Enable the Hypernetwork with the name `borzoi`. |
+| `<lora:borzoi:0.5>` | Set `borzoi` to 50% strength. |
+| `<lora:borzoi:0.5:0.7>` | Set `borzoi` UNET to 50% strength, CLIP to 70% strength. |
+| `<lora:borzoi:1,0.75,0.5,0.25,0,0.25,0.5,0.75,1>` | Use block weights for the `borzoi` UNET (4 and 12 block weights are supported). |
+
+### Scheduling
+Dynamic mode evaluates each network individually for each step, enabling network strengths to be changed during generation. This is slower than Static mode, which will merge in LoRAs before generating. Overall Static mode is much faster if you dont need scheduling (as fast as using no LoRAs at all), especially for multiple or large LoRAs. Though it also needs to reload the model from disk whenever networks are changed. 
+
+Prompt encoding happens before generating, so the CLIP strength at step 0 is whats used. Scheduling CLIP strength after that is useless (Except the prompt gets encoded again before the Highres pass). Also if trying to schedule in Static mode, the network strengths at step 0 get used.
+
+![Screenshot from 2023-08-12 14-11-10](https://github.com/arenasys/qDiffusion/assets/79061310/732c655f-1f6b-4234-83a5-62d64da2235b)
+
+In dynamic mode, the following is possible:
+| Prompt | Affect |
+| ------ | ------ |
+| `<lora:borzoi:[0.5:1.0:10]>` | Switch from 50% strength to 100% strength at step 10. |
+| `<lora:borzoi:[0.5:1.0:0.5]>` | Switch from 50% strength to 100% strength half way through generating. |
+| `<lora:borzoi:[0.5:1.0:HR]>` | Switch from 50% strength to 100% strength for the Highres pass. |
+| `[:<lora:borzoi>:HR]` | Enable network for Highres pass. |
+| `[<lora:borzoi>:<lora:borzoi:1,0.75,0.5,0.25,0,0.25,0.5,0.75,1>:10]` | Switch to block weights at step 10. |
+| `<lora:borzoi:1,0.75,[0.5:1.0:0.5],0.25,0,0.25,0.5,0.75,1>` | Modify DOWN2 block weight half way through generating. |
 
 ## Inpainting
 Used to selectively denoise part of an image, access by adding a `Mask` and linking it to an image you want to edit. With no mask specified the entire image will be affected.
