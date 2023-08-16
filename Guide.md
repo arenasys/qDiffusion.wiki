@@ -116,10 +116,10 @@ VAE's need `.vae.` in their filename to be recognized as external: `PerfectColor
 
 ### Downloading
 Remote instances can download models from URL's or receive models uploaded by the client (`Settings->Remote`). Some sources have special support:
+- HuggingFace: Can also provide an access token in `config.json` (`"hf_token": "TOKEN"`).
+	- Ex. `https://huggingface.co/runwayml/stable-diffusion-v1-5/blob/main/v1-5-pruned-emaonly.safetensors`
 - Civit.ai: Right click the models download button and copy the link.
 	- Ex. `https://civitai.com/api/download/models/90854`
-- HuggingFace: Can also provide an access token in `config.json` (`"hf_token": "TOKEN"`).
-	- Ex. `https://huggingface.co/arenasys/demo/blob/main/AnythingV3.safetensors`
 - Google Drive: They may block you, good luck.
 	- Ex. `https://drive.google.com/file/d/1_sK-uEEZnS5mZThQbVg-2B-dV7qmAVyJ/view?usp=sharing`
 - Mega.nz: URL must include the key.
