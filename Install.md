@@ -7,3 +7,4 @@ sudo apt install ./amdgpu-install_5.7.50700-1_all.deb
 sudo amdgpu-install --usecase=hip
 sudo usermod -a -G render,video $LOGNAME
 ```
+Then **REBOOT** and install qDiffusion like normal.
