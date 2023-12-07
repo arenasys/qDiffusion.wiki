@@ -103,10 +103,15 @@ The mask is processed with the `Mask Blur` and `Mask Expand` parameters before b
 
 `Mask Fill` controls how the masked area is prepared before denoising. `Original` keeps the image as it is, `Noise` completely replaces the masked area with noise. `Noise` mode requires a `Strength` of 1.0 to work optimally.
 
-## Troubleshooting
-**Black outputs**. Usually due to precision issues with your hardware or the model itself. In the `Settings` tab enable `Advanced Parameters`. Then in the `Generate` tab under `Operation` set `VAE Precision` to `FP32`. If that doesn't work set try with `Precision` set to `FP32`. `FP32` is automatically forced used when generating with the CPU or on GPUs with known `FP16` issues.
+## Advanced Parameters
+There are some options hidden by default, these are usually things the average user wont need. In the `Settings` tab set `Advanced Parameters` to `Show`, then in the `Generate` tab these parameters will be available. Highres: `HR ToMe Ratio`, `HR Sampler`, `HR Scale`, `HR Eta`. Misc: `Prediction`, `CFG Rescale`, `ToMe Ratio`. Operation: `VAE Tiling`, `Precision`, `VAE Precision`, `Autocast`
 
-**Noisy blob outputs**. Can happen when generating with a V prediction model in EPS prediction mode. Check your model to see if its V prediction, it will require a YAML config file. The `Prediction` and `CFG Rescale` parameters are available under `Misc`. They are Advanced Parameters so are hidden by default, enable in the `Settings` tab. If setting the `Prediction` parameter manually the YAML is not required.
+## Troubleshooting
+**Black outputs**. Usually due to precision issues with your hardware or the model itself. Set under `Operation` set `VAE Precision` to `FP32` (requires [Advanced Paramaters](#advanced-parameters)). If that doesn't work set try with `Precision` set to `FP32`. `FP32` is automatically forced used when generating with the CPU or on GPUs with known `FP16` issues.
+
+**Noisy blob outputs**. Can happen when generating with a V prediction model in EPS prediction mode. Check your model to see if its V prediction, it will require a YAML config file. The `Prediction` and `CFG Rescale` parameters are available under `Misc` (requires [Advanced Paramaters](#advanced-parameters)). If setting the `Prediction` parameter manually the YAML is not required.
+
+**Ran out of VRAM**. Under `Operation` set `VRAM` to `Minimal`. If it still fails at the end (or middle for Highres), Set `VAE Tiling` to `Enabled` (requires [Advanced Paramaters](#advanced-parameters)). The primary factor in VRAM usage is the resolution, try reduce it. ControlNets and Batch size also affect VRAM usage, LoRAs will affect VRAM usage when in `Dynamic` mode. 
 
 ## Models
 The primary model format is `safetensors`. Pickled models are also supported but not recommended: `ckpt`, `pt`, `pth`, `bin`, etc. Diffusers folders are also supported. The model structure is flexible, supporting both the A1111 folder layout and qDiffusions own layout:
