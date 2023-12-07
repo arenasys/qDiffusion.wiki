@@ -111,7 +111,7 @@ There are some options hidden by default, these are usually things the average u
 
 **Noisy blob outputs**. Can happen when generating with a V prediction model in EPS prediction mode. Check your model to see if its V prediction, it will require a YAML config file. The `Prediction` and `CFG Rescale` parameters are available under `Misc` (requires [Advanced Paramaters](#advanced-parameters)). If setting the `Prediction` parameter manually the YAML is not required.
 
-**Ran out of VRAM**. Under `Operation` set `VRAM` to `Minimal`. If it still fails at the end (or middle for Highres), Set `VAE Tiling` to `Enabled` (requires [Advanced Paramaters](#advanced-parameters)). The primary factor in VRAM usage is the resolution, try reduce it. ControlNets and Batch size also affect VRAM usage, LoRAs will affect VRAM usage when in `Dynamic` mode. 
+**Ran out of VRAM**. Under `Operation` set `VRAM` to `Minimal`. If it still fails at the end (or middle for Highres), Set `VAE Tiling` to `Enabled` (requires [Advanced Paramaters](#advanced-parameters)). The primary factor in VRAM usage is the resolution, try reduce it. ControlNets and Batch size also affect VRAM usage, LoRAs will affect VRAM usage when in `Dynamic` mode. Generating with less the 4GB of VRAM is not recommended, use Remote instead.
 
 ## Models
 The primary model format is `safetensors`. Pickled models are also supported but not recommended: `ckpt`, `pt`, `pth`, `bin`, etc. Diffusers folders are also supported. The model structure is flexible, supporting both the A1111 folder layout and qDiffusions own layout:
