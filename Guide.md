@@ -107,7 +107,7 @@ The mask is processed with the `Mask Blur` and `Mask Expand` parameters before b
 There are some options hidden by default, these are usually things the average user wont need. In the `Settings` tab set `Advanced Parameters` to `Show`, then in the `Generate` tab these parameters will be available. Highres: `HR ToMe Ratio`, `HR Sampler`, `HR Scale`, `HR Eta`. Misc: `CFG Rescale`, `ToMe Ratio`, `Subseed`, `Subseed Strength`. Operation: `VAE Tiling`, `Precision`, `VAE Precision`, `Autocast`
 
 ## Troubleshooting
-**Black outputs**. Usually due to precision issues with your hardware or the model itself. Set under `Operation` set `VAE Precision` to `FP32` (requires [Advanced Paramaters](#advanced-parameters)). If that doesn't work set try with `Precision` set to `FP32`. `FP32` is automatically forced used when generating with the CPU or on GPUs with known `FP16` issues.
+**Black outputs**. Usually due to precision issues with your hardware or the model itself. Under `Operation` set `VAE Precision` to `FP32` (requires [Advanced Paramaters](#advanced-parameters)). If that doesn't work set try with `Precision` set to `FP32`. `FP32` is automatically forced when generating with the CPU or on GPUs with known `FP16` issues.
 
 **Noisy blob outputs**. Can happen when generating with a V prediction model in EPS prediction mode. Check your model to see if its V prediction, if it is then set the `Prediction` and `CFG Rescale` parameters accordingly (under `Misc`). The YAML is not required.
 
