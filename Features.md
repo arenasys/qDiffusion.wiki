@@ -1,8 +1,10 @@
-## Basics
-The Generate tab has four sections, the Input and Output areas, the Prompts, and the Parameters bar. Many things can be dragged around, most importantly images can be dragged into an Input to set the image, or into the Prompt area to import from the images metadata. Input and Output tiles have a right click menu.
+## Generate tab
+This is the important tab. It has four sections, the Input and Output areas, the Prompts, and the Options bar. There's also the Generate button and Status label. Right click the Generate button for a Generate Forever option, click while generating to abort. Many things can be dragged around, most importantly images can be dragged into an Input to set the image, or into the Prompt area to import from the images metadata. Input and Output tiles have a right click menu.
+
+![generate_sections](https://github.com/arenasys/qDiffusion/assets/79061310/0c43efaa-3fb5-494d-91cd-4fef1e4ff5dd)
 
 ### Modes
-The mode of operation depends on the Inputs and some Parameters.
+The mode of operation depends on the Inputs and some Parameters. The current mode is shown in the Options bar.
 | Mode | Requirement | Details |
 | - | - | - |
 | Txt2Img | No image input. | - |
