@@ -1,5 +1,5 @@
 ## Generate tab
-This is the important tab. It has four sections, the Input and Output areas, the Prompts, and the Options bar. There's also the Generate button and Status label. Right click the Generate button for a Generate Forever option, click while generating to abort. Many things can be dragged around, most importantly images can be dragged into an Input to set the image, or into the Prompt area to import from the images metadata. Input and Output tiles have a right click menu.
+This is the important tab. It has four sections, the Input and Output areas, the Prompts, and the Options bar. There's also the Generate button and Status label. Right click the Generate button for a Generate Forever option, click while generating to abort. Many things can be dragged around, most importantly images can be dragged into an Input to set the image, or into the Prompt area to import from the image metadata. Input and Output tiles have a right click menu.
 
 ![generate_sections](https://github.com/arenasys/qDiffusion/assets/79061310/0c43efaa-3fb5-494d-91cd-4fef1e4ff5dd)
 
